@@ -4,6 +4,16 @@ import '../services/prefs_service.dart';
 import 'book_detail_screen.dart';
 import 'author_detail_screen.dart';
 import '../widgets/library_selector_button.dart';
+import'/widgets/app_logo.dart';
+import 'package:flutter/gestures.dart';
+
+class MyCustomScrollBehavior extends MaterialScrollBehavior {
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+      };
+}
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -19,6 +29,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
   @override
   void initState() {
     super.initState();
+    _loadLibrary();
+  }
+  
+    @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _loadLibrary();
   }
 
@@ -37,11 +53,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Вормтека', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+            appBar: AppBar(
+        title: const AppLogo(height: 35),
         centerTitle: true,
-        backgroundColor: Colors.deepPurple,
-        foregroundColor: Colors.white,
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black87,
+        elevation: 1,
         actions: const [LibrarySelectorButton()],
       ),
       body: SingleChildScrollView(
@@ -50,7 +67,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           children: [
             _sectionTitle('Рекомендованные книги'),
             _booksList(),
-            _sectionTitle('Авторы'), // <--- ИЗМЕНИЛИ ЗАГОЛОВОК
+            _sectionTitle('Авторы'),
             _authorsList(),
             _sectionTitle('Партнёры'),
             _partnersList(),
@@ -76,45 +93,52 @@ class _CatalogScreenState extends State<CatalogScreen> {
       );
     }
 
-    return SizedBox(
-      height: 280, // <--- Увеличили высоту блока (было 240)
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        // ДОБАВИЛИ ОТСТУПЫ СВЕРХУ И СНИЗУ, чтобы тень и увеличение не обрезались
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), 
-        itemCount: _recommendedBooks.length,
-        itemBuilder: (context, i) {
-          final book = _recommendedBooks[i];
-          return HoverBookCard(
-            book: book,
-            onTap: () => Navigator.push(
-              context, 
-              MaterialPageRoute(builder: (_) => BookDetailScreen(bookId: book.id)),
-            ),
-          );
-        },
+        return SizedBox(
+      height: 280, 
+      child: ScrollConfiguration(
+        behavior: MyCustomScrollBehavior(),
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), 
+          itemCount: _recommendedBooks.length,
+          itemBuilder: (context, i) {
+            final book = _recommendedBooks[i];
+            return HoverBookCard(
+              book: book,
+              onTap: () async {
+                await Navigator.push(
+                  context, 
+                  MaterialPageRoute(builder: (_) => BookDetailScreen(bookId: book.id)),
+                );
+                _loadLibrary();
+              },
+            );
+          },
+        ),
       ),
     );
   }
 
     Widget _authorsList() {
-    return SizedBox(
-      height: 130, // <--- Увеличили высоту (было 120)
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        // ДОБАВИЛИ ОТСТУПЫ СВЕРХУ И СНИЗУ
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        itemCount: mockAuthors.length,
-        itemBuilder: (context, i) {
-          final author = mockAuthors[i];
-          return HoverAuthorCard(
-            author: author,
-            onTap: () => Navigator.push(
-              context, 
-              MaterialPageRoute(builder: (_) => AuthorDetailScreen(authorId: author.id)),
-            ),
-          );
-        },
+        return SizedBox(
+      height: 130, 
+      child: ScrollConfiguration( 
+        behavior: MyCustomScrollBehavior(),
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          itemCount: mockAuthors.length,
+          itemBuilder: (context, i) {
+            final author = mockAuthors[i];
+            return HoverAuthorCard(
+              author: author,
+              onTap: () => Navigator.push(
+                context, 
+                MaterialPageRoute(builder: (_) => AuthorDetailScreen(authorId: author.id)),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -154,10 +178,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 }
 
-// ==========================================
-// ВИДЖЕТЫ С АНИМАЦИЕЙ
-// ==========================================
-
 class HoverBookCard extends StatefulWidget {
   final Book book;
   final VoidCallback onTap;
@@ -189,7 +209,6 @@ class _HoverBookCardState extends State<HoverBookCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ЖЕСТКО ЗАДАЕМ РАЗМЕРЫ ДЛЯ ВСЕХ ОБЛОЖЕК
                 SizedBox(
                   width: 130, 
                   height: 190, 
@@ -199,7 +218,7 @@ class _HoverBookCardState extends State<HoverBookCard> {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: _isHovered ? Colors.deepPurple.withOpacity(0.4) : Colors.black26,
+                          color: _isHovered ? const Color(0xFF2E7D32).withOpacity(0.4) : Colors.black26,
                           blurRadius: _isHovered ? 15 : 5,
                           offset: Offset(0, _isHovered ? 8 : 4),
                         )
@@ -210,7 +229,7 @@ class _HoverBookCardState extends State<HoverBookCard> {
                       child: widget.book.coverUrl.isNotEmpty
                           ? Image.asset(
                               widget.book.coverUrl,
-                              fit: BoxFit.cover, // Картинка заполнит 130x190
+                              fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) => _buildFallbackCover(),
                             )
                           : _buildFallbackCover(),
@@ -225,7 +244,7 @@ class _HoverBookCardState extends State<HoverBookCard> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: _isHovered ? Colors.deepPurple : Colors.black,
+                    color: _isHovered ? const Color(0xFF2E7D32) : Colors.black,
                   ),
                 ),
                 Text(
@@ -273,9 +292,8 @@ class _HoverAuthorCardState extends State<HoverAuthorCard> {
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
         onTap: widget.onTap,
-        // Убираем Padding и задаем фиксированную ширину для выравнивания
         child: Container(
-          width: 90, // <--- ФИКСИРОВАННАЯ ШИРИНА ДЛЯ ВСЕХ АВТОРОВ
+          width: 90,
           margin: const EdgeInsets.symmetric(horizontal: 8),
           child: Column(
             children: [
@@ -285,7 +303,7 @@ class _HoverAuthorCardState extends State<HoverAuthorCard> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: _isHovered ? Colors.deepPurple.withOpacity(0.4) : Colors.transparent,
+                      color: _isHovered ? const Color(0xFF2E7D32).withOpacity(0.4) : Colors.transparent,
                       blurRadius: 15,
                       spreadRadius: 2,
                     )
@@ -293,10 +311,10 @@ class _HoverAuthorCardState extends State<HoverAuthorCard> {
                 ),
                 child: CircleAvatar(
                   radius: 35,
-                  backgroundColor: Colors.deepPurple.shade100,
+                  backgroundColor: Colors.green.shade100,
                   child: ClipOval(
                                         child: widget.author.avatarUrl.isNotEmpty
-                        ? Image.asset( // <--- ИЗМЕНИЛИ ЗДЕСЬ
+                        ? Image.asset(
                             widget.author.avatarUrl,
                             width: 70,
                             height: 70,
@@ -308,7 +326,6 @@ class _HoverAuthorCardState extends State<HoverAuthorCard> {
                 ),
               ),
               const SizedBox(height: 8),
-              // Текст теперь может занимать 2 строки, но выровнен по центру
               Text(
                 widget.author.name, 
                 textAlign: TextAlign.center,
@@ -317,7 +334,7 @@ class _HoverAuthorCardState extends State<HoverAuthorCard> {
                 style: TextStyle(
                   fontSize: 10, 
                   fontWeight: _isHovered ? FontWeight.bold : FontWeight.w500,
-                  color: _isHovered ? Colors.deepPurple : Colors.black,
+                  color: _isHovered ? const Color(0xFF2E7D32) : Colors.black,
                 ),
               ),
             ],
@@ -331,7 +348,7 @@ class _HoverAuthorCardState extends State<HoverAuthorCard> {
     return Center(
       child: Text(
         widget.author.name.isNotEmpty ? widget.author.name[0] : '?', 
-        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.deepPurple)
+        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: const Color(0xFF2E7D32))
       ),
     );
   }

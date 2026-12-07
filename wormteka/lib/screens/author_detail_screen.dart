@@ -33,7 +33,7 @@ class _AuthorDetailScreenState extends State<AuthorDetailScreen> {
     final authorBooks = mockBooks.where((b) => b.authorId == widget.authorId).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(author.name), backgroundColor: Colors.deepPurple, foregroundColor: Colors.white),
+      appBar: AppBar(title: Text(author.name), backgroundColor: Colors.green.shade800, foregroundColor: Colors.white),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -42,7 +42,7 @@ class _AuthorDetailScreenState extends State<AuthorDetailScreen> {
             Center(
   child: CircleAvatar(
     radius: 50,
-    backgroundColor: Colors.deepPurple.shade100,
+    backgroundColor: Colors.green.shade100,
     child: ClipOval(
       child: Image.asset(
         author.avatarUrl,
@@ -51,7 +51,7 @@ class _AuthorDetailScreenState extends State<AuthorDetailScreen> {
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) {
           return Center(
-            child: Text(author.name[0], style: const TextStyle(fontSize: 40, color: Colors.deepPurple)),
+            child: Text(author.name[0], style: const TextStyle(fontSize: 40, color: const Color(0xFF2E7D32))),
           );
         },
       ),
@@ -92,7 +92,7 @@ class _AuthorDetailScreenState extends State<AuthorDetailScreen> {
               child: ListTile(
                                 leading: ClipRRect(
   borderRadius: BorderRadius.circular(4),
-  child: Image.asset( // <--- ИЗМЕНИЛИ ЗДЕСЬ
+  child: Image.asset(
     book.coverUrl, 
     width: 40, 
     height: 60, 

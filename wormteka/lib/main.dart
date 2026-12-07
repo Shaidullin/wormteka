@@ -52,6 +52,7 @@ class _StartScreenState extends State<StartScreen> {
       mockAuthors = await ApiService.fetchAuthors();
       mockGenres = await ApiService.fetchGenres();
       mockLibraries = await ApiService.fetchLibraries();
+      mockDonations = await ApiService.fetchDonations();
     } catch (e) {
       debugPrint('ОШИБКА ЗАГРУЗКИ: $e');
       if (mounted) {

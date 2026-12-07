@@ -4,6 +4,7 @@ import 'book_detail_screen.dart';
 import 'author_detail_screen.dart';
 import 'genre_screen.dart';
 import '../widgets/library_selector_button.dart';
+import'/widgets/app_logo.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -20,13 +21,12 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
             appBar: AppBar(
-        title: const Text('Поиск'),
+        title: const AppLogo(height: 35),
         centerTitle: true,
-        backgroundColor: Colors.deepPurple,
-        foregroundColor: Colors.white,
-        actions: const [
-          LibrarySelectorButton(), // <-- Добавили сюда
-        ],
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black87,
+        elevation: 1,
+        actions: const [LibrarySelectorButton()],
       ),
       body: Column(
         children: [
@@ -65,7 +65,7 @@ class _SearchScreenState extends State<SearchScreen> {
       children: [
         if (matchedBooks.isNotEmpty) _buildSectionTitle('Книги'),
         ...matchedBooks.map((book) => ListTile(
-          leading: const Icon(Icons.menu_book, color: Colors.deepPurple),
+          leading: const Icon(Icons.menu_book, color: const Color(0xFF2E7D32)),
           title: Text(book.title),
           subtitle: Text(getAuthorName(book.authorId)),
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BookDetailScreen(bookId: book.id))),

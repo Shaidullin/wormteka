@@ -33,7 +33,7 @@ class _GenreScreenState extends State<GenreScreen> {
     final genreBooks = mockBooks.where((b) => b.genreIds.contains(widget.genreId)).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text('Жанр: ${genre.name}'), backgroundColor: Colors.deepPurple, foregroundColor: Colors.white),
+      appBar: AppBar(title: Text('Жанр: ${genre.name}'), backgroundColor: Colors.green.shade800, foregroundColor: Colors.white),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -52,7 +52,6 @@ class _GenreScreenState extends State<GenreScreen> {
                       await PrefsService.toggleFavoriteGenre(genre.id, _isFav);
                       setState(() => _isFav = !_isFav);
                       if (mounted) {
-                        // ВОТ ЗДЕСЬ ПОЯВИТСЯ УВЕДОМЛЕНИЕ
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(_isFav ? 'Жанр ${genre.name} добавлен в любимые!' : 'Жанр удален из любимых')),
                         );
@@ -76,7 +75,7 @@ class _GenreScreenState extends State<GenreScreen> {
                     child: ListTile(
                         leading: ClipRRect(
   borderRadius: BorderRadius.circular(4),
-  child: Image.asset( // <--- ИЗМЕНИЛИ ЗДЕСЬ
+  child: Image.asset(
     book.coverUrl, 
     width: 40, 
     height: 60, 

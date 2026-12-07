@@ -27,7 +27,7 @@ class _LibraryPickerScreenState extends State<LibraryPickerScreen> {
           ? null 
           : AppBar(
               title: const Text('Выберите библиотеку'),
-              backgroundColor: Colors.deepPurple,
+              backgroundColor: Colors.green.shade800,
               foregroundColor: Colors.white,
             ),
       body: Column(
@@ -44,7 +44,6 @@ class _LibraryPickerScreenState extends State<LibraryPickerScreen> {
               ),
             ),
           
-          // Карта
           Expanded(
             flex: 2,
             child: ClipRRect(
@@ -62,10 +61,9 @@ class _LibraryPickerScreenState extends State<LibraryPickerScreen> {
                     userAgentPackageName: 'com.example.wormteka',
                   ),
                   MarkerLayer(
-                    // Теперь используем реальные координаты из базы
                     markers: mockLibraries.map((lib) {
                       return Marker(
-                        point: LatLng(lib.lat, lib.lng), // <--- ИЗМЕНЕНО
+                        point: LatLng(lib.lat, lib.lng),
                         width: 40,
                         height: 40,
                         child: const Icon(Icons.location_on, color: Colors.red, size: 40),
@@ -77,14 +75,13 @@ class _LibraryPickerScreenState extends State<LibraryPickerScreen> {
             ),
           ),
           
-          // Список библиотек
           Expanded(
             flex: 1,
             child: ListView(
               children: mockLibraries.map((lib) {
                 return ListTile(
                   title: Text(lib.name),
-                  leading: const Icon(Icons.local_library, color: Colors.deepPurple),
+                  leading: const Icon(Icons.local_library, color: const Color(0xFF2E7D32)),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () async {
                     await PrefsService.saveLibrary(lib.id, lib.name);

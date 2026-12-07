@@ -1,0 +1,51 @@
+### 1. Получить все книги (GET)
+GET http://localhost:8080/books
+
+### 2. Проверить функцию БД (GET)
+GET http://localhost:8080/libraries/1/count
+
+### 3. Проверить процедуру БД (POST)
+POST http://localhost:8080/donate
+Content-Type: application/json
+
+{
+    "libraryId": 1,
+    "bookId": 5
+}
+
+### 4. Проверить валидацию (Ошибка 400) (POST)
+POST http://localhost:8080/donate
+Content-Type: application/json
+
+{
+    "libraryId": 1
+}
+
+### 5. Авторизация и получение JWT-токена (POST)
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+    "email": "Infinityu39@mail.ru",
+    "password": "123321"
+}
+
+### 6. Проверка ТРИГГЕРА (Успех - книга есть в наличии)
+POST http://localhost:8080/test-booking
+Content-Type: application/json
+
+{
+    "userId": 1,
+    "bookId": 1,
+    "libraryId": 1
+}
+
+### 7. Проверка ТРИГГЕРА (Ошибка - книги НЕТ в наличии)
+POST http://localhost:8080/test-booking
+Content-Type: application/json
+
+{
+    "userId": 1,
+    "bookId": 999, 
+    "libraryId": 1
+}

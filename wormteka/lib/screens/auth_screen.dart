@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/prefs_service.dart';
+import '../services/api_service.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -11,40 +12,41 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
   
-  bool _isLogin = true; // Переключатель: Вход или Регистрация
+  bool _isLogin = true;
   
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  void _submit() async {
+    void _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     final name = _nameController.text.trim();
 
-    if (_isLogin) {
-      final user = await PrefsService.login(email, password);
-      if (user != null) {
-        if (mounted) Navigator.pop(context, true); // Возвращаем true (успех)
+    try {
+            if (_isLogin) {
+        final user = await ApiService.loginApi(email, password);
+        if (user != null) {
+          await PrefsService.saveUserId(user['userId'].toString());
+          await PrefsService.saveUserName(user['name'].toString());
+          if (mounted) Navigator.pop(context, true);
+        }
       } else {
+        await ApiService.registerApi(name, email, password);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Неверный email или пароль'), backgroundColor: Colors.red),
+            const SnackBar(content: Text('Регистрация успешна! Теперь войдите.'), backgroundColor: Colors.green),
           );
+          setState(() => _isLogin = true);
         }
       }
-    } else {
-      final success = await PrefsService.register(name, email, password);
-      if (success) {
-        if (mounted) Navigator.pop(context, true);
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Этот email уже занят'), backgroundColor: Colors.red),
-          );
-        }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceAll('Exception: ', '')), backgroundColor: Colors.red),
+        );
       }
     }
   }
@@ -54,7 +56,7 @@ class _AuthScreenState extends State<AuthScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isLogin ? 'Вход' : 'Регистрация'),
-        backgroundColor: Colors.deepPurple,
+        backgroundColor: Colors.green.shade800,
         foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
@@ -63,7 +65,6 @@ class _AuthScreenState extends State<AuthScreen> {
           key: _formKey,
           child: Column(
             children: [
-              // Переключатель Вход/Регистрация
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -80,7 +81,6 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Поле Никнейма (только для регистрации)
               if (!_isLogin) ...[
                 TextFormField(
                   controller: _nameController,
@@ -90,7 +90,6 @@ class _AuthScreenState extends State<AuthScreen> {
                 const SizedBox(height: 16),
               ],
 
-              // Email
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -103,7 +102,6 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Пароль
               TextFormField(
                 controller: _passwordController,
                 obscureText: true,
@@ -112,13 +110,12 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Кнопка отправки
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.deepPurple,
+                    backgroundColor: Colors.green.shade800,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))
                   ),

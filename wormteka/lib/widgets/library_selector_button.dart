@@ -19,6 +19,12 @@ class _LibrarySelectorButtonState extends State<LibrarySelectorButton> {
     _loadLibrary();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadLibrary(); // Обновляем название каждый раз, когда экран просыпается
+  }
+
   Future<void> _loadLibrary() async {
     final name = await PrefsService.getLibraryName();
     if (mounted) {
@@ -61,16 +67,17 @@ class _LibrarySelectorButtonState extends State<LibrarySelectorButton> {
 
     return GestureDetector(
       onTap: _openLibraryPicker,
-      child: Container(
+            child: Container(
         margin: const EdgeInsets.only(right: 12),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.2),
+          color: Colors.green.withOpacity(0.1), // Светло-зеленый фон
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.green.shade300),
         ),
         child: Row(
           children: [
-            const Icon(Icons.location_on, size: 16, color: Colors.white),
+            Icon(Icons.location_on, size: 16, color: Colors.green.shade800),
             const SizedBox(width: 4),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 120),
@@ -78,10 +85,10 @@ class _LibrarySelectorButtonState extends State<LibrarySelectorButton> {
                 _libraryName!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(color: Colors.green.shade800, fontSize: 12, fontWeight: FontWeight.bold),
               ),
             ),
-            const Icon(Icons.arrow_drop_down, size: 16, color: Colors.white),
+            Icon(Icons.arrow_drop_down, size: 16, color: Colors.green.shade800),
           ],
         ),
       ),

@@ -16,7 +16,7 @@ class ListsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
-        backgroundColor: Colors.deepPurple,
+        backgroundColor: const Color(0xFF2E7D32),
         foregroundColor: Colors.white,
       ),
       body: FutureBuilder(
@@ -48,7 +48,7 @@ class ListsScreen extends StatelessWidget {
                   child: ListTile(
                     leading: ClipRRect(
   borderRadius: BorderRadius.circular(4),
-  child: Image.asset( // <--- ИЗМЕНИЛИ ЗДЕСЬ
+  child: Image.asset(
     book.coverUrl, 
     width: 40, 
     height: 60, 
@@ -71,18 +71,18 @@ class ListsScreen extends StatelessWidget {
                 return Card(
                   child: ListTile(
                     leading: CircleAvatar(
-  backgroundColor: Colors.deepPurple.shade100,
+  backgroundColor: Colors.green.shade100,
   child: ClipOval(
     child: Image.asset(
       author.avatarUrl,
       width: 40,
       height: 40,
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => Center(child: Text(author.name[0], style: const TextStyle(color: Colors.deepPurple))),
+      errorBuilder: (context, error, stackTrace) => Center(child: Text(author.name[0], style: const TextStyle(color: const Color(0xFF2E7D32)))),
     ),
   ),
 ),
-title: Text(author.name), // <--- ВОТ ЭТА СТРОКА ДОЛЖНА БЫТЬ ЗДЕСЬ!
+title: Text(author.name), 
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(

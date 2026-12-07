@@ -3,6 +3,7 @@ import '../services/prefs_service.dart';
 import '../widgets/library_selector_button.dart';
 import 'lists_screen.dart';
 import 'auth_screen.dart';
+import'/widgets/app_logo.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -22,25 +23,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _loadUser();
   }
 
-    Future<void> _loadUser() async {
-    final user = await PrefsService.getCurrentUser();
+      Future<void> _loadUser() async {
+    final id = await PrefsService.getUserId();
+    final name = await PrefsService.getUserName();
     if (mounted) {
       setState(() {
-        _userId = user?['id'];
-        _userName = user?['name'];
+        _userId = id;
+        _userName = name;
         _isLoading = false;
       });
     }
   }
 
     Future<void> _login() async {
-    // Открываем экран авторизации и ждем результата
     final result = await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const AuthScreen()),
     );
     
-    // Если вернулось true (успешный вход/регистрация), обновляем профиль
     if (result == true) {
       _loadUser();
     }
@@ -53,26 +53,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     @override
   Widget build(BuildContext context) {
-    // 1. Если данные еще грузятся, показываем индикатор
     if (_isLoading) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Профиль'),
-          backgroundColor: Colors.deepPurple,
-          foregroundColor: Colors.white,
+          title: const AppLogo(height: 35),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black87,
           actions: const [LibrarySelectorButton()],
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
-    // 2. Если загрузка прошла, и пользователь не авторизован
     if (_userId == null) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Профиль'),
-          backgroundColor: Colors.deepPurple,
-          foregroundColor: Colors.white,
+          title: const AppLogo(height: 35),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black87,
           actions: const [LibrarySelectorButton()],
         ),
         body: Center(
@@ -84,6 +82,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const Text('Вы не авторизованы', style: TextStyle(fontSize: 18)),
               const SizedBox(height: 24),
               ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade800,
+                  foregroundColor: Colors.white,
+                ),
                 onPressed: _login,
                 child: const Text('Войти или зарегистрироваться'),
               ),
@@ -93,12 +95,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
     }
 
-    // 3. Если пользователь авторизован (основной экран)
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Профиль'),
-        backgroundColor: Colors.deepPurple,
-        foregroundColor: Colors.white,
+        title: const AppLogo(height: 35),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black87,
         actions: [
           const LibrarySelectorButton(),
           IconButton(
@@ -112,12 +113,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
                     Container(
             padding: const EdgeInsets.all(20),
-            color: Colors.deepPurple.shade50,
+            color: Colors.green.shade50,
             child: Row(
               children: [
                 const CircleAvatar(
                   radius: 30, 
-                  backgroundColor: Colors.deepPurple,
+                  backgroundColor: const Color(0xFF2E7D32),
                   child: Icon(Icons.person, color: Colors.white, size: 35),
                 ),
                 const SizedBox(width: 16),
@@ -126,7 +127,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     Text(
                       _userName ?? 'Пользователь', 
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.deepPurple),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF2E7D32)),
                     ),
                     const Text('Читатель Вормтеки', style: TextStyle(color: Colors.grey)),
                   ],
@@ -135,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.book, color: Colors.deepPurple),
+            leading: const Icon(Icons.book, color: const Color(0xFF2E7D32)),
             title: const Text('Забронированные книги'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
